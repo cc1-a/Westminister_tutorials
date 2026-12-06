@@ -20,7 +20,9 @@ class ProductsApiApplicationTests {
 
     @BeforeEach
     void setUp() {
-        productService.getAllProducts().clear();
+        for (Product p : productService.getAllProducts()) {
+            productService.deleteProduct(p.getId());
+        }
     }
 
     @Test

@@ -1,0 +1,85 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+abstract class Product {
+    - id : Long
+    - name : String
+    - price : double
+    + {abstract} getSummary() : String
+    + getId() : Long
+    + getName() : String
+    + getPrice() : double
+}
+
+interface Discountable {
+    + applyDiscount(rate : double) : void
+    + getDiscountedPrice() : double
+}
+
+class DigitalProduct {
+    - downloadUrl : String
+    - filzeSize : double
+    - discountedPrice : double
+    + getSummary() : String
+    + applyDiscount(rate : double) : void
+    + getDiscountedPrice() : double
+    + getDownloadUrl() : String
+    + getFilzeSize() : double
+}
+
+class PhysicalProduct {
+    - weightKg : double
+    - shippingCost : double
+    - discount : double
+    + getSummary() : String
+    + applyDiscount(rate : double) : void
+    + getDiscountedPrice() : double
+    + getWeightKg() : double
+    + getShippingCost() : double
+}
+
+class ProductController {
+    - productService : ProductService
+    + getAllProducts() : List<Product>
+    + getProductById(id : Long) : Product
+    + addProduct(product : DigitalProduct) : Product
+    + deleteProduct(id : Long) : void
+    + searchByName(name : String) : List<Product>
+    + getProductSummaries() : List<String>
+}
+
+class ProductService {
+    - repository : ProductRepository
+    + getAllProducts() : List<Product>
+    + getProductById(id : Long) : Product
+    + addProduct(product : Product) : Product
+    + deleteProduct(id : Long) : void
+    + findByName(name : String) : List<Product>
+    + getAllSummaries() : List<String>
+}
+
+interface ProductRepository {
+    + findAll() : List<Product>
+    + findById(id : Long) : Optional<Product>
+    + save(product : Product) : Product
+    + delete(id : Long) : void
+}
+
+class InMemoryProductRepository {
+    - store : Map<Long, Product>
+    - nextId : Long
+    + findAll() : List<Product>
+    + findById(id : Long) : Optional<Product>
+    + save(product : Product) : Product
+    + delete(id : Long) : void
+}
+
+Product <|-- DigitalProduct
+Product <|-- PhysicalProduct
+Discountable <|.. DigitalProduct
+Discountable <|.. PhysicalProduct
+
+ProductRepository <|.. InMemoryProductRepository
+ProductController ..> ProductService
+ProductService ..> ProductRepository
+@enduml
