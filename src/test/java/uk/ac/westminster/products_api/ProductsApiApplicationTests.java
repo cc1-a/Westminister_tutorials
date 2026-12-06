@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -50,12 +49,10 @@ class ProductsApiApplicationTests {
     @Test
     void testServiceGetById() {
         Product p = productService.addProduct(new DigitalProduct("Keyboard", 49.99, "/dl/keyboard", 2.0));
-        Optional<Product> found = productService.getProductById(p.getId());
-        assertTrue(found.isPresent());
-        assertEquals("Keyboard", found.get().getName());
+        Product found = productService.getProductById(p.getId());
+        assertEquals("Keyboard", found.getName());
 
-        Optional<Product> notFound = productService.getProductById(999999L);
-        assertFalse(notFound.isPresent());
+        assertThrows(ProductNotFoundException.class, () -> productService.getProductById(999999L));
     }
 
     @Test
@@ -63,13 +60,11 @@ class ProductsApiApplicationTests {
         Product p1 = productService.addProduct(new DigitalProduct("Screen", 199.99, "/dl/screen", 5.0));
         Product p2 = productService.addProduct(new PhysicalProduct("Stand", 39.99, 1.5, 8.0));
 
-        boolean deleted = productService.deleteProduct(p1.getId());
-        assertTrue(deleted);
+        productService.deleteProduct(p1.getId());
         assertEquals(1, productService.getAllProducts().size());
         assertEquals("Stand", productService.getAllProducts().get(0).getName());
 
-        boolean deletedAgain = productService.deleteProduct(p1.getId());
-        assertFalse(deletedAgain);
+        assertThrows(ProductNotFoundException.class, () -> productService.deleteProduct(p1.getId()));
     }
 
     @Test
@@ -101,7 +96,7 @@ class ProductsApiApplicationTests {
         assertNotNull(retrieved);
         assertEquals("Headphones", retrieved.getName());
 
-        assertNull(productController.getProductById(999999L));
+        assertThrows(ProductNotFoundException.class, () -> productController.getProductById(999999L));
 
         List<Product> searched = productController.searchByName("head");
         assertEquals(1, searched.size());
